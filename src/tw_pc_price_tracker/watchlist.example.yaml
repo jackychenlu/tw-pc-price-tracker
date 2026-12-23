@@ -1,0 +1,74 @@
+# 價格都是範例，請依行情調整。用 tw-pc-price validate 檢查有沒有寫錯。
+version: 1
+
+settings:
+  stale_after_hours: 72        # 超過這麼久沒更新的價格會標示「可能過期」
+
+items:
+  # keywords 全部符合才算（不分大小寫和空格）；exclude_keywords 有一個符合就排除
+  - id: cpu-8core
+    name: "處理器 AMD R7 9700X"
+    category: cpu
+    keywords: ["9700X"]
+    target_price: 8500
+
+  - id: motherboard-b850
+    name: "主機板 B850"
+    category: motherboard
+    keywords: ["B850"]
+    target_price: 5000
+
+  - id: motherboard-b650
+    name: "主機板 B650"
+    category: motherboard
+    keywords: ["B650"]
+    target_price: 4000
+
+  - id: ram-ddr5-32g
+    name: "記憶體 DDR5 32GB（16GB×2）"
+    category: ram
+    keywords: ["D5-6000", "16G*2"]
+    exclude_keywords: ["ECC"]
+    target_price: 10000
+
+  - id: gpu-rtx5060ti-16g
+    name: "顯示卡 RTX 5060 Ti 16GB"
+    category: gpu
+    keywords: ["RTX5060Ti", "16G"]
+    target_price: 20000
+
+  - id: ssd-1tb
+    name: "固態硬碟 1TB"
+    category: ssd
+    keywords: ["1TB", "PCIe 4.0"]
+    target_price: 3500
+
+  - id: psu-750w
+    name: "電源供應器 750W 金牌"
+    category: psu
+    keywords: ["750W", "金牌"]
+    target_price: 2500
+
+builds:
+  - id: ddr5-route
+    name: "DDR5 主機"
+    budget: 50000
+    item_ids: [cpu-8core, ram-ddr5-32g, gpu-rtx5060ti-16g, ssd-1tb, psu-750w]
+    alternatives:              # 同一組只算最便宜的一個
+      - group: 主機板
+        item_ids: [motherboard-b850, motherboard-b650]
+
+alerts:
+  target_reached: true         # 到目標價
+  drop_percent: 5              # 降價超過 5%；0 是不通知
+  drop_baseline: previous      # 和什麼比：previous、median_7d、median_30d
+  back_in_stock: true          # 缺貨或找不到之後又出現
+  cooldown_hours: 24           # 同一個通知多久內不重複
+
+notifiers:
+  console: { enabled: true }
+  file: { enabled: false, path: "alerts.jsonl" }
+  webhook:
+    enabled: false
+    url_env: "TW_PC_PRICE_WEBHOOK_URL"        # 環境變數的名稱，不是網址
+    secret_env: "TW_PC_PRICE_WEBHOOK_SECRET"  # 可以不設定；有設定才會加簽章
