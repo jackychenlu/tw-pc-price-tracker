@@ -1,0 +1,59 @@
+name: 新的價格來源
+description: 提議支援另一家商店或價格資料
+labels: [enhancement]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        沒有明確允許自動存取的網站，這個專案不會抓取。請先查證再填寫，現有的例子在 [sources.md](https://github.com/jackychenlu/tw-pc-price-tracker/blob/main/docs/sources.md)。
+  - type: input
+    id: shop
+    attributes:
+      label: 店家與網址
+    validations:
+      required: true
+  - type: input
+    id: checked
+    attributes:
+      label: 查證日期
+      placeholder: "2026-12-23"
+    validations:
+      required: true
+  - type: textarea
+    id: robots
+    attributes:
+      label: robots.txt
+      description: 附上網址，並貼出和價格頁有關的規則；沒有這個檔案也請寫明
+    validations:
+      required: true
+  - type: textarea
+    id: terms
+    attributes:
+      label: 服務條款
+      description: 附上網址，並引用和自動存取、重製、使用資料有關的原文；找不到條款也請寫明
+    validations:
+      required: true
+  - type: textarea
+    id: official
+    attributes:
+      label: 官方 API 或書面同意
+      description: 店家有沒有提供 API，或曾經同意
+    validations:
+      required: false
+  - type: dropdown
+    id: result
+    attributes:
+      label: 結論
+      options:
+        - 明確允許自動存取
+        - 沒有寫明，只能讀使用者自己存的頁面
+        - 明確禁止，只提供連結
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: 結論的依據
+      description: 一兩句話，之後會寫進 docs/sources.md
+    validations:
+      required: true
