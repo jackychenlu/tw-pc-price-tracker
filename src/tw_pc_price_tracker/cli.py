@@ -85,7 +85,7 @@ def _import_csv(args: argparse.Namespace, now: datetime) -> int:
 def _import_page(args: argparse.Namespace, now: datetime) -> int:
     watchlist = _load(args)
     try:
-        data = args.file.read_bytes()
+        data = coolpc.read(args.file)
         saved = datetime.fromtimestamp(args.file.stat().st_mtime, UTC).replace(microsecond=0)
         when = manual.check_time(parse_time(args.at) if args.at else saved, now)
     except OSError as e:

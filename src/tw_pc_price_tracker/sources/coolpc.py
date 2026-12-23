@@ -2,13 +2,14 @@
 
 import re
 from html.parser import HTMLParser
+from pathlib import Path
 
 from ..models import TrackerError, WatchItem
 from . import COOLPC_URL
 from .matching import Candidate, pick
 
 NAME = "coolpc"
-MAX_BYTES = 30_000_000
+MAX_BYTES = 20_000_000  # the real page is about 1 MB
 
 # the words in the page's section titles for each category; other categories are looked for everywhere
 SECTIONS = {
@@ -80,10 +81,17 @@ class _Page(HTMLParser):
             self.products.append(Candidate(match["name"].strip(), price, match["text"], self._section))
 
 
+def read(path: Path) -> bytes:
+    """Never takes in more than the limit, whatever the file turns out to be."""
+    with path.open("rb") as f:
+        data = f.read(MAX_BYTES + 1)
+    if len(data) > MAX_BYTES:
+        raise TrackerError(f"{path} 超過 {MAX_BYTES // 1_000_000} MB，不像是原價屋的估價頁。請確認選對檔案")
+    return data
+
+
 def decode(data: bytes) -> str:
     """Browsers save the page in its own encoding or in UTF-8, and say which in the page."""
-    if len(data) > MAX_BYTES:
-        raise TrackerError("檔案太大，不像是原價屋的估價頁")
     declared = re.search(rb"charset=[\"']?([\w-]+)", data[:4096], re.I)
     names = ["utf-8-sig", *([declared[1].decode().lower()] if declared else []), "cp950"]
     for name in names:

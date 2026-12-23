@@ -31,7 +31,7 @@
 
 - 降價和補貨的比較基準只用這次匯入之前的資料；補登的舊價格不觸發通知。
 - 整機達標要求每個價格都沒過期。
-- webhook 不跟隨轉址。
+- webhook 不跟隨轉址。用 `http://` 送到其他電腦時，在 stderr 警告但仍然送出，因為家用網路裡的接收端常常沒有 https。
 
 **其他**
 
@@ -73,7 +73,6 @@
 tw-pc-price-tracker/
 ├── README.md
 ├── SPEC.md
-├── ISSUE.md
 ├── LICENSE
 ├── pyproject.toml
 ├── .gitignore

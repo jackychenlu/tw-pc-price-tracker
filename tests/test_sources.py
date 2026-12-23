@@ -72,9 +72,15 @@ def test_other_pages(page):
         coolpc.parse(page)
 
 
-def test_too_big():
-    with pytest.raises(TrackerError):
-        coolpc.decode(b"x" * (coolpc.MAX_BYTES + 1))
+def test_too_big(tmp_path):
+    path = tmp_path / "video.html"
+    with path.open("wb") as f:
+        f.truncate(coolpc.MAX_BYTES)
+    assert len(coolpc.read(path)) == coolpc.MAX_BYTES
+    with path.open("wb") as f:
+        f.truncate(coolpc.MAX_BYTES * 1000)
+    with pytest.raises(TrackerError, match="20 MB"):
+        coolpc.read(path)
 
 
 def test_links():

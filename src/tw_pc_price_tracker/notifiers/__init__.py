@@ -11,7 +11,7 @@ from ..models import AlertEvent, TrackerError, Watchlist
 from ..storage import Store
 from .console import Console
 from .file import File
-from .webhook import Webhook
+from .webhook import Webhook, is_exposed
 
 
 class Notifier(Protocol):
@@ -37,6 +37,8 @@ def enabled(watchlist: Watchlist) -> list[Notifier]:
             raise TrackerError(f"webhook 已啟用，但環境變數 {name} 沒有設定")
         if not url.startswith(("https://", "http://")):
             raise TrackerError(f"環境變數 {name} 的內容不是網址")
+        if is_exposed(url):
+            print(f"警告：環境變數 {name} 是 http 網址，通知內容會不加密傳送，請改用 https", file=sys.stderr)
         found.append(Webhook(url, os.environ.get(secret, "").strip()))
     return found
 

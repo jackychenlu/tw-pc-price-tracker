@@ -14,7 +14,7 @@ from tw_pc_price_tracker import notifiers, rules
 from tw_pc_price_tracker.config import parse
 from tw_pc_price_tracker.models import AlertEvent, Alerts, TrackerError
 from tw_pc_price_tracker.notifiers.file import File
-from tw_pc_price_tracker.notifiers.webhook import Webhook
+from tw_pc_price_tracker.notifiers.webhook import Webhook, is_exposed
 from tw_pc_price_tracker.storage import Store
 
 WATCHLIST = parse(yaml.safe_load(CONFIG))[0]
@@ -192,7 +192,7 @@ def test_webhook(server):
     assert not Webhook("http://[bad").send(event())
 
 
-def test_webhook_settings(monkeypatch):
+def test_webhook_settings(monkeypatch, capsys):
     settings = {k: dict(v) for k, v in WATCHLIST.notifiers.items()}
     settings["webhook"]["enabled"] = settings["file"]["enabled"] = True
     watchlist = replace(WATCHLIST, notifiers=settings)
@@ -205,3 +205,26 @@ def test_webhook_settings(monkeypatch):
     assert "secret-value" not in str(e.value)
     monkeypatch.setenv("TW_PC_PRICE_WEBHOOK_URL", "https://example.com/x")
     assert [n.name for n in notifiers.enabled(watchlist)] == ["console", "file", "webhook"]
+    assert capsys.readouterr().err == ""
+    monkeypatch.setenv("TW_PC_PRICE_WEBHOOK_URL", "http://example.com/secret-value")
+    assert len(notifiers.enabled(watchlist)) == 3
+    shown = capsys.readouterr().err
+    assert "https" in shown and "secret-value" not in shown
+
+
+@pytest.mark.parametrize(
+    ("url", "exposed"),
+    [
+        ("http://example.com/x", True),
+        ("HTTP://example.com/x", True),
+        ("http://192.168.1.5:8123/x", True),
+        ("http://localhost.example.com/", True),
+        ("https://example.com/x", False),
+        ("http://localhost:8000/x", False),
+        ("http://127.0.0.1/x", False),
+        ("http://[::1]:8000/x", False),
+        ("http://[bad", False),
+    ],
+)
+def test_unencrypted_addresses(url, exposed):
+    assert is_exposed(url) == exposed

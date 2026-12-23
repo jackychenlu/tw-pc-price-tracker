@@ -6,12 +6,29 @@ import json
 import urllib.error
 import urllib.request
 from http.client import HTTPException, HTTPMessage
+from ipaddress import ip_address
 from typing import IO
+from urllib.parse import urlsplit
 
 from .. import __version__
 from ..models import AlertEvent
 
 TIMEOUT = 10
+
+
+def is_exposed(url: str) -> bool:
+    """Whether the alerts would leave this computer without encryption."""
+    try:
+        parts = urlsplit(url)
+        host = parts.hostname or ""
+    except ValueError:
+        return False  # not an address at all: sending will fail
+    if parts.scheme != "http" or host == "localhost":
+        return False
+    try:
+        return not ip_address(host).is_loopback
+    except ValueError:
+        return True
 
 
 class _NoRedirect(urllib.request.HTTPRedirectHandler):

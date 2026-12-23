@@ -106,7 +106,7 @@ export TW_PC_PRICE_WEBHOOK_URL=https://你的網址
 export TW_PC_PRICE_WEBHOOK_SECRET=自訂密鑰    # 選填
 ```
 
-webhook 收到的是 JSON，欄位有 `event`、`item_id`、`item_name`、`source`、`price_twd`、`target_price_twd`、`product_name`、`url`、`observed_at`、`message`；整機的通知改用 `build_id`、`build_name`、`total_twd`、`budget_twd`。有設定密鑰時，標頭 `X-Tw-Pc-Price-Signature` 是內容的 HMAC-SHA256。Discord 和 Slack 的格式不同，不能直接接。
+webhook 收到的是 JSON，欄位有 `event`、`item_id`、`item_name`、`source`、`price_twd`、`target_price_twd`、`product_name`、`url`、`observed_at`、`message`；整機的通知改用 `build_id`、`build_name`、`total_twd`、`budget_twd`。有設定密鑰時，標頭 `X-Tw-Pc-Price-Signature` 是內容的 HMAC-SHA256，接收端要驗證，[Python 和 Node.js 的範例在這裡](docs/webhook.md)。網址請用 `https://`；用 `http://` 送到其他電腦時內容不加密，會出現警告。Discord 和 Slack 的格式不同，不能直接接。
 
 ## 使用前要知道
 
@@ -123,7 +123,7 @@ uv sync
 uv run ruff check . && uv run mypy && uv run pytest
 ```
 
-規格在 [SPEC.md](SPEC.md)。
+參與開發請看 [CONTRIBUTING.md](CONTRIBUTING.md)，規格在 [SPEC.md](SPEC.md)。
 
 ## 授權
 
