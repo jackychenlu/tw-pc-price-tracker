@@ -9,6 +9,8 @@
   <img src="https://img.shields.io/badge/%E6%8E%88%E6%AC%8A-MIT-30363d?style=for-the-badge" alt="授權: MIT">
 </p>
 
+<h3><a href="README.en.md">English</a> | 繁體中文</h3>
+
 記錄電腦零件的價格，和你的<b>目標價、整機預算</b>比較，<b>到價時通知你</b>。
 
 <br>
@@ -18,10 +20,6 @@
 <i>圖裡的價格都是虛構的。</i>
 
 </div>
-
-> **English:** Tracks PC part prices in Taiwan against your own targets and build budgets, and alerts you when a price
-> is right. It does not scrape shops: you type prices in, import a CSV, or import a price page you saved with your own
-> browser. History stays in a local SQLite file. Output is in Traditional Chinese.
 
 > [!IMPORTANT]
 > **它不會自己連到商店網站抓價格。** 查過原價屋和欣亞的條款後，兩家都沒有允許自動抓取（[查證紀錄](docs/sources.md)）。
@@ -147,9 +145,17 @@ gpu-rtx5060ti-16g,"20,500",2026-12-23,門市
 
 ## 通知 🔔
 
-匯入價格時判斷，24 小時內同樣的通知不重複：到目標價、降價超過 5%、缺貨後又有貨、整機在預算以內。
+匯入價格時判斷，24 小時內同樣的通知不重複：到目標價、降價 5% 以上、缺貨後又有貨、整機在預算以內。5% 是 `init` 產生的設定（`alerts.drop_percent`），自己寫的設定檔沒有這一項時，降價不會通知。
 
-可以印在畫面上、寫進檔案，或送到你自己的 webhook。網址和密鑰只從環境變數讀：
+可以印在畫面上、寫進檔案，或送到你自己的 webhook。預設只印在畫面上，另外兩種要在 `watchlist.yaml` 的 `notifiers` 打開：
+
+```yaml
+notifiers:
+  file: { enabled: true, path: "alerts.jsonl" }
+  webhook: { enabled: true }
+```
+
+webhook 的網址和密鑰只從環境變數讀：
 
 ```bash
 export TW_PC_PRICE_WEBHOOK_URL=https://你的網址
