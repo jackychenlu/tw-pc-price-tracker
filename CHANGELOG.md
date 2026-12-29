@@ -6,6 +6,8 @@
 - webhook 用 `http://` 送到其他電腦時會警告；新增接收端驗證簽章的範例
 - 新增參與開發、安全性回報與新來源提案的說明；移除 `ISSUE.md`，進度改看 GitHub issue
 - 改寫 README：加上報告的畫面（虛構價格）、流程圖、環境需求與常見問題
+- 新增英文版 README（`README.en.md`），兩個版本互相連結
+- README 補上 `notifiers` 的寫法：檔案和 webhook 通知要在設定檔打開
 
 ## 1.0.0
 
